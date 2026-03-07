@@ -1,0 +1,38 @@
+===========================================================
+ REPORTE SCADA - COMPLEJO INDUSTRIAL MARACAIBO
+===========================================================
+TIMESTAMP EXTRACCIÓN : 2026-03-07 01:09:45
+ESTADO GENERAL       : ALERTA DE DESBALANCE [CÓDIGO: ERR-710]
+POLÍTICA DE CÁLCULO  : Utilizar 4 cifras decimales en pasos intermedios.
+NOTA TÉCNICA         : Los lazos de control reportan balances en crudo.
+                       Reordenar algebraicamente antes de procesar.
+
+SISTEMA 1: RED DE DISTRIBUCIÓN ELÉCTRICA (Metodos Directos)
+-----------------------------------------------------------
+> Unidad de Coeficientes : Siemens (S) [Admitancia]
+> Unidad de Constantes   : Amperios (A) [Corriente Neta]
+> Variables a despejar   : V1, V2, V3, V4 en Voltios (V)
+
+Registros asíncronos de la RTU Eléctrica:
+[NODO-1]  380 = 3V4 + 1V2 + 2V3 + 20V1
+[NODO-2]  154 = 2V3 + 27V2 + 2V4 + 8V1
+[NODO-3]  3V2 + 1V4 + 27V3 + 4V1 = 180
+[NODO-4]  5V2 + 29V4 + 5V1 + 8V3 = 188
+
+
+SISTEMA 2: RED DE TUBERÍAS DE ENFRIAMIENTO (Metodos Iterativos)
+-----------------------------------------------------------
+> Unidad de Coeficientes : Resistencia Hidráulica Relativa
+> Unidad de Constantes   : Presión Diferencial (kPa)
+> Variables a despejar   : Q1, Q2, Q3, Q4 en Litros/seg (L/s)
+> Vector Inicial SCADA   : Q(0) = [0.0000, 0.0000, 0.0000, 0.0000]
+> Criterio de Parada     : Alcanzar convergencia estable con tolerancia del 5%.
+
+Registros asíncronos de presión diferencial:
+[VALV-1]  214 = 5Q2 + 1Q3 + 2Q4 + 26Q1
+[VALV-2]  37Q2 + 3Q1 + 5Q3 + 1Q4 = 116
+[VALV-3]  102 = 2Q2 + 3Q4 + 31Q3 + 4Q1
+[VALV-4]  2Q2 + 32Q4 + 4Q3 + 5Q1 = 59
+
+===========================================================
+ FIN DEL REPORTE - CONFIDENCIAL

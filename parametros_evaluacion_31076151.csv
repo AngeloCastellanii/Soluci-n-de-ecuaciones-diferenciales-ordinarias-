@@ -1,0 +1,21 @@
+﻿Ejercicio,Simbolo,Descripcion_Parametro,Valor,Unidad
+1,k,Constante de enfriamiento,0.0337,1/min
+1,T_amb,Temperatura ambiente,38.8,°C
+1,Q,Calor de ingreso,2.14,°C/min
+1,T(0),Temperatura inicial,146.8,°C
+1,h,Paso de integracion,0.5,min
+2,k,Constante cinetica,0.1835,(L/mol)^0.5 / s
+2,C(0),Concentracion inicial,48.9,mol/L
+2,h,Paso de integracion,0.2,s
+3,K,Cte de descarga de valvula,0.52,m^0.5/min
+3,P,Tasa de bombeo,0.6,m/min
+3,y(0),Nivel inicial,12.2,m
+3,h,Paso de integracion,0.25,min
+4,L,Inductancia,0.74,H
+4,R,Resistencia,2.01,Ohm
+4,C,Capacitancia,0.189,F
+4,V_0,Amplitud de voltaje,113.9,V
+4,w,Frecuencia angular,50.5,rad/s
+4,q(0),Carga inicial,0.0,C
+4,i(0),Corriente inicial,0.0,A
+4,h,Paso de integracion,0.01,s

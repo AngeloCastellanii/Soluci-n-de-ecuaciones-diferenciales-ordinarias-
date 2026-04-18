@@ -1,0 +1,130 @@
+import numpy as np
+import csv
+from pathlib import Path
+
+
+def cargar_parametros_csv(ruta_csv):
+    """Lee el CSV de parametros y devuelve un dict por ejercicio/simbolo."""
+    parametros = {}
+
+    with open(ruta_csv, mode="r", encoding="utf-8-sig") as archivo:
+        lector = csv.DictReader(archivo)
+        for fila in lector:
+            ejercicio = int(fila["Ejercicio"].strip())
+            simbolo = fila["Simbolo"].strip()
+            valor = float(fila["Valor"].strip())
+
+            if ejercicio not in parametros:
+                parametros[ejercicio] = {}
+
+            parametros[ejercicio][simbolo] = valor
+
+    return parametros
+
+def resolver_examen_metodos(ruta_csv=None):
+    if ruta_csv is None:
+        ruta_csv = Path(__file__).with_name("parametros_evaluacion_31076151.csv")
+
+    parametros = cargar_parametros_csv(ruta_csv)
+
+    # --- EJERCICIO 1: MÉTODO DE EULER (Enfriamiento) ---
+    # EDO: dT/dt = -k*(T - Tamb) + Q
+    p1 = parametros[1]
+    k1, Tamb1, Q1, T01, h1 = p1["k"], p1["T_amb"], p1["Q"], p1["T(0)"], p1["h"]
+    f1 = lambda t, T: -k1*(T - Tamb1) + Q1
+    
+    t1, T1 = 0.0, T01
+    targets1 = [10.0, 20.0, 30.0, 40.0]
+    res1 = {}
+    
+    # Iteración hasta t=40
+    for _ in range(int(40/h1) + 1):
+        if round(t1, 1) in targets1:
+            res1[round(t1, 1)] = T1
+        T1 += h1 * f1(t1, T1)
+        t1 += h1
+
+    # --- EJERCICIO 2: MÉTODO DE HEUN / RK2 (Cinética Química) ---
+    # EDO: dC/dt = -k * C^1.5
+    p2 = parametros[2]
+    k2, C02, h2 = p2["k"], p2["C(0)"], p2["h"]
+    f2 = lambda t, C: -k2 * (C**1.5)
+    
+    t2, C2 = 0.0, C02
+    targets2 = [2.0, 4.0, 6.0, 8.0]
+    res2 = {}
+    
+    for _ in range(int(8/h2) + 1):
+        if round(t2, 1) in targets2:
+            res2[round(t2, 1)] = C2
+        # Paso de Heun
+        k_1 = f2(t2, C2)
+        C_pred = C2 + h2 * k_1
+        k_2 = f2(t2 + h2, C_pred)
+        C2 += (h2 / 2) * (k_1 + k_2)
+        t2 += h2
+
+    # --- EJERCICIO 3: MÉTODO RK-4 (Nivel de Tanque) ---
+    # EDO: dy/dt = P - K*sqrt(y)
+    p3 = parametros[3]
+    K3, P3, y03, h3 = p3["K"], p3["P"], p3["y(0)"], p3["h"]
+    f3 = lambda t, y: P3 - K3 * np.sqrt(y)
+    
+    t3, y3 = 0.0, y03
+    targets3 = [5.0, 10.0, 15.0, 20.0]
+    res3 = {}
+    
+    for _ in range(int(20/h3) + 1):
+        if round(t3, 2) in targets3:
+            res3[round(t3, 2)] = y3
+        # Paso RK4
+        ka = f3(t3, y3)
+        kb = f3(t3 + h3/2, y3 + h3*ka/2)
+        kc = f3(t3 + h3/2, y3 + h3*kb/2)
+        kd = f3(t3 + h3, y3 + h3*kc)
+        y3 += (h3 / 6) * (ka + 2*kb + 2*kc + kd)
+        t3 += h3
+
+    # --- EJERCICIO 4: MÉTODO RK-4 PARA SISTEMAS (Circuito RLC) ---
+    # Sistema: dq/dt = i  ||  di/dt = (V0*sin(w*t) - R*i - q/C) / L
+    p4 = parametros[4]
+    L4, R4, C4, V04, w4, h4 = p4["L"], p4["R"], p4["C"], p4["V_0"], p4["w"], p4["h"]
+    def f4(t, Y):
+        q, i = Y
+        dqdt = i
+        didt = (V04 * np.sin(w4 * t) - R4 * i - q/C4) / L4
+        return np.array([dqdt, didt])
+    
+    t4, Y4 = 0.0, np.array([p4["q(0)"], p4["i(0)"]])
+    targets4 = [0.1, 0.2]
+    res4 = {}
+    
+    for _ in range(int(0.2/h4) + 1):
+        if round(t4, 2) in targets4:
+            res4[round(t4, 2)] = Y4.copy()
+        # Paso RK4 para sistemas
+        k_a = f4(t4, Y4)
+        k_b = f4(t4 + h4/2, Y4 + h4*k_a/2)
+        k_c = f4(t4 + h4/2, Y4 + h4*k_b/2)
+        k_d = f4(t4 + h4, Y4 + h4*k_c)
+        Y4 += (h4 / 6) * (k_a + 2*k_b + 2*k_c + k_d)
+        t4 += h4
+
+    # --- IMPRESIÓN DE RESULTADOS ---
+    print("=== RESULTADOS DEL EVALUATIVO (URU) ===")
+    
+    print("\nEjercicio 1 (Euler):")
+    for t in targets1: print(f" T(t={t}) = {res1[t]:.4f}")
+    
+    print("\nEjercicio 2 (Heun):")
+    for t in targets2: print(f" C(t={t}) = {res2[t]:.4f}")
+    
+    print("\nEjercicio 3 (RK4):")
+    for t in targets3: print(f" y(t={t}) = {res3[t]:.4f}")
+    
+    print("\nEjercicio 4 (RK4 Sistemas - SIN):")
+    for t in targets4: 
+        print(f" t={t} -> Carga q = {res4[t][0]:.4f}, Corriente i = {res4[t][1]:.4f}")
+
+if __name__ == "__main__":
+    resolver_examen_metodos()
